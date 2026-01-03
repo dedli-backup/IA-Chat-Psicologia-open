@@ -1,0 +1,308 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-psico-gris-claro text-psico-gris-oscuro font-sans;
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh; /* Dynamic viewport height for mobile */
+    overflow-x: hidden; /* Prevent horizontal scrolling on mobile */
+  }
+  
+  * {
+    box-sizing: border-box;
+  }
+
+  /* Ensure proper viewport handling on mobile */
+  html {
+    overflow-x: hidden;
+  }
+}
+
+@layer utilities {
+  /* Animaciones para modales */
+  @keyframes modalSlideIn {
+    from {
+      opacity: 0;
+      transform: scale(0.95) translateY(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Estilos para modal overlay que cubra toda la pantalla */
+  .modal-overlay {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 9999 !important;
+    background-color: rgba(0, 0, 0, 0.6) !important;
+  }
+
+  /* Asegurar que el modal cubra absolutamente todo */
+  body.modal-open {
+    overflow: hidden !important;
+    position: fixed !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  html.modal-open {
+    overflow: hidden !important;
+  }
+}
+
+@layer components {
+  /* Botones con colores Facultad de Psicología */
+  .btn-primary {
+    @apply bg-psico-azul-principal hover:bg-psico-azul-oscuro text-white font-medium py-2 px-4 rounded-md transition-colors duration-200 cursor-pointer shadow-md hover:shadow-lg;
+  }
+  
+  .btn-secondary {
+    @apply bg-psico-azul-claro hover:bg-psico-azul-principal text-white font-medium py-2 px-4 rounded-md transition-colors duration-200 cursor-pointer shadow-md;
+  }
+  
+  .btn-danger {
+    @apply bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-md transition-colors duration-200 cursor-pointer shadow-md;
+  }
+
+  .btn-psico-especial {
+    @apply bg-psico-morado-especialidad hover:bg-purple-700 text-white font-medium py-2 px-4 rounded-md transition-colors duration-200 cursor-pointer shadow-md;
+  }
+
+  .btn-apoyo {
+    @apply bg-psico-verde-apoyo hover:bg-green-600 text-white font-medium py-2 px-4 rounded-md transition-colors duration-200 cursor-pointer shadow-md;
+  }
+  
+  .input-field {
+    @apply w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-psico-azul-principal focus:border-psico-azul-principal transition-all duration-200;
+  }
+  
+  .card {
+    @apply bg-white rounded-lg shadow-md p-6 border border-gray-200 hover:shadow-lg transition-shadow duration-200;
+  }
+
+  .card-psico {
+    @apply bg-white rounded-lg shadow-md p-6 border-l-4 border-psico-azul-principal hover:shadow-lg transition-shadow duration-200;
+  }
+
+  /* Headers con colores Facultad de Psicología */
+  .header-psico-principal {
+    @apply bg-gradient-to-r from-psico-azul-principal to-psico-azul-claro text-white shadow-lg;
+  }
+
+  .header-psico-secundario {
+    @apply bg-gradient-to-r from-psico-azul-oscuro to-psico-azul-principal text-white shadow-lg;
+  }
+
+  /* Badges con colores de la Facultad */
+  .badge-admin {
+    @apply bg-psico-morado-especialidad bg-opacity-20 text-psico-morado-especialidad border border-psico-morado-especialidad border-opacity-30;
+  }
+  
+  .badge-alumno {
+    @apply bg-psico-azul-suave text-psico-azul-principal border border-psico-azul-principal border-opacity-30;
+  }
+  
+  .badge-maestro {
+    @apply bg-green-100 text-psico-verde-apoyo border border-psico-verde-apoyo border-opacity-30;
+  }
+  
+  .badge-cliente {
+    @apply bg-orange-100 text-psico-naranja-atencion border border-psico-naranja-atencion border-opacity-30;
+  }
+
+  .badge-activo {
+    @apply bg-green-100 text-psico-verde-apoyo border border-psico-verde-apoyo border-opacity-30;
+  }
+
+  .badge-inactivo {
+    @apply bg-red-100 text-red-800 border border-red-200;
+  }
+
+  /* Chat con colores Facultad de Psicología */
+  .chat-user-message {
+    @apply bg-psico-azul-principal text-white;
+  }
+
+  .chat-bot-message {
+    @apply bg-gray-100 text-psico-gris-oscuro border border-gray-200;
+  }
+
+  .chat-typing {
+    @apply bg-psico-azul-suave text-psico-azul-principal;
+  }
+
+  /* Links y navegación */
+  .link-psico {
+    @apply text-psico-azul-principal hover:text-psico-azul-oscuro transition-colors duration-200;
+  }
+
+  /* Scroll personalizado para el chat - MEJORADO */
+  .chat-messages {
+    scrollbar-width: thin;
+    scrollbar-color: #233993 #f1f1f1;
+  }
+
+  /* Mejorar scroll del chat principal */
+  .chat-messages::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .chat-messages::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .chat-messages::-webkit-scrollbar-thumb {
+    background: rgba(35, 57, 147, 0.3);
+    border-radius: 3px;
+  }
+
+  .chat-messages::-webkit-scrollbar-thumb:hover {
+    background: rgba(35, 57, 147, 0.5);
+  }
+
+  /* Scroll suave para el área principal del chat */
+  .overflow-y-auto {
+    scroll-behavior: smooth;
+  }
+
+  /* Scroll horizontal para navegación móvil */
+  .scrollbar-hide {
+    -ms-overflow-style: none;  /* Internet Explorer 10+ */
+    scrollbar-width: none;  /* Firefox */
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar { 
+    display: none;  /* Safari and Chrome */
+  }
+
+  /* Estilos mejorados para navegación móvil */
+  @media (max-width: 640px) {
+    .dropdown-container {
+      flex-shrink: 0;
+      min-width: fit-content;
+    }
+    
+    /* Asegurar que los botones de navegación no se compriman demasiado */
+    .dropdown-container button {
+      min-width: 40px;
+      justify-content: center;
+    }
+  }
+
+  /* Animaciones para menú hamburguesa */
+  .mobile-menu-container .animate-hamburger {
+    transition: all 0.2s ease-in-out;
+  }
+
+  /* Overlay para menús móviles */
+  .mobile-menu-overlay {
+    background: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(2px);
+  }
+
+  /* Mejoras para dropdowns móviles */
+  @media (max-width: 768px) {
+    .mobile-menu-container .dropdown-menu {
+      max-height: calc(100vh - 200px);
+      overflow-y: auto;
+    }
+    
+    /* Espaciado específico para móvil */
+    .mobile-menu-container button {
+      min-height: 44px; /* Tamaño mínimo recomendado para touch targets */
+    }
+  }
+
+  /* Estilos para textarea auto-expandible */
+  textarea {
+    transition: height 0.2s ease;
+  }
+
+  /* Gradientes específicos de la Facultad */
+  .gradient-psico-principal {
+    background: linear-gradient(135deg, #233993 0%, #4A5FB8 100%);
+    /* Ensure consistent rendering on mobile */
+    background-attachment: scroll;
+    background-size: cover;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+    min-height: 100dvh; /* Dynamic viewport height for mobile */
+    position: relative;
+  }
+
+  /* Mobile-specific fixes for gradient */
+  @media (max-width: 768px) {
+    .gradient-psico-principal {
+      /* Ensure consistent gradient on mobile browsers */
+      background-attachment: scroll;
+      background-size: 100% 100%;
+      /* Fallback for older mobile browsers */
+      background: #233993;
+      background: -webkit-linear-gradient(135deg, #233993 0%, #4A5FB8 100%);
+      background: -moz-linear-gradient(135deg, #233993 0%, #4A5FB8 100%);
+      background: linear-gradient(135deg, #233993 0%, #4A5FB8 100%);
+      /* Prevent address bar issues on mobile */
+      min-height: 100vh;
+      min-height: 100svh; /* Small viewport height */
+      height: 100%;
+    }
+  }
+
+  .gradient-psico-suave {
+    background: linear-gradient(135deg, #E8EBFF 0%, #F7FAFC 100%);
+  }
+
+  /* Efectos especiales para psicología */
+  .psico-shadow {
+    box-shadow: 0 4px 14px 0 rgba(35, 57, 147, 0.15);
+  }
+
+  .psico-shadow-lg {
+    box-shadow: 0 10px 25px 0 rgba(35, 57, 147, 0.2);
+  }
+
+  /* Enhanced typing animation */
+  @keyframes typing-bounce {
+    0%, 60%, 100% {
+      transform: translateY(0);
+    }
+    30% {
+      transform: translateY(-10px);
+    }
+  }
+
+  .animate-bounce {
+    animation: typing-bounce 1.4s infinite ease-in-out;
+  }
+
+  /* Smooth transitions for chat messages */
+  .chat-message-enter {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  .chat-message-enter-active {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 300ms, transform 300ms;
+  }
+}

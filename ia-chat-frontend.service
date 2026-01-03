@@ -1,0 +1,20 @@
+[Unit]
+Description=IA Chat Psicologia Frontend
+Documentation=https://github.com/dedli54/IA-Chat-Psicologia
+After=network.target ia-chat-backend.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/IA-Chat-Psicologia/frontend
+Environment=NODE_ENV=production
+Environment=PATH=/root/.nvm/versions/node/v22.18.0/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/root/.nvm/versions/node/v22.18.0/bin/npm run preview -- --host 0.0.0.0 --port 3000
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ia-chat-frontend
+
+[Install]
+WantedBy=multi-user.target

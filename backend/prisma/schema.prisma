@@ -1,0 +1,207 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model TipoUsuario {
+  id                   Int       @id @default(autoincrement())
+  nombre               String    @unique @db.VarChar(50)
+  descripcion          String?
+  puede_crear_usuarios Boolean   @default(false)
+  activo               Boolean   @default(true)
+  created_at           DateTime  @default(now())
+  usuarios             Usuario[]
+
+  @@map("tipos_usuario")
+}
+
+model Dependencia {
+  id          Int       @id @default(autoincrement())
+  nombre      String    @unique @db.VarChar(200)
+  descripcion String?
+  tipo        String    @db.VarChar(50)
+  activo      Boolean   @default(true)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  usuarios    Usuario[]
+
+  @@map("dependencias")
+}
+
+model Usuario {
+  id                   Int               @id @default(autoincrement())
+  nombre               String            @db.VarChar(255)
+  email                String            @unique @db.VarChar(255)
+  password             String            @db.VarChar(255)
+  dependencia_id       Int?
+  tipo_usuario_id      Int
+  semestre             Int?              // Número de semestre (1, 2, 3, etc.) - Solo para estudiantes
+  grupo                String?           @db.VarChar(1) // Letra del grupo (A, B, C, etc.) - Solo para estudiantes
+  activo               Boolean           @default(true)
+  created_at           DateTime          @default(now())
+  
+  dependencia          Dependencia?      @relation(fields: [dependencia_id], references: [id])
+  tipo_usuario         TipoUsuario       @relation(fields: [tipo_usuario_id], references: [id])
+  conversaciones       Conversacion[]
+  usos_tokens          UsoTokens[]
+  limite_tokens        LimiteTokens?
+  agentes_creados      AgenteIA[]        @relation("AgenteCreador")
+  asignaciones_hechas  UsuarioAgente[]   @relation("AsignacionCreador")
+  agentes_asignados    UsuarioAgente[]
+  solicitudes_reset    SolicitudReset[]
+  resets_procesados    SolicitudReset[]  @relation("AdminReset")
+  password_reset_tokens PasswordResetToken[] @relation("PasswordResetToken")
+
+  @@map("usuarios")
+}
+
+model AgenteIA {
+  id                    Int             @id @default(autoincrement())
+  nombre                String          @db.VarChar(100)
+  descripcion           String
+  avatar                String?         @db.VarChar(10)
+  prompt_sistema        String
+  contexto_documentos   String?         @db.Text // Extracted text from uploaded documents
+  archivo_original      String?         @db.VarChar(255) // Original filename
+  tipo_archivo          String?         @db.VarChar(50) // File type (pdf, txt, etc.)
+  fecha_carga_archivo   DateTime?       // When the file was uploaded
+  temperatura           Float           @default(0.7)
+  max_tokens            Int             @default(1024)
+  top_p                 Float           @default(0.8)
+  top_k                 Int             @default(40)
+  activo                Boolean         @default(true)
+  creado_por_id         Int
+  created_at            DateTime        @default(now())
+  updated_at            DateTime        @updatedAt
+  modelo                String          @default("gemini-2.5-flash") @db.VarChar(100)
+  creado_por            Usuario         @relation("AgenteCreador", fields: [creado_por_id], references: [id])
+  conversaciones        Conversacion[]
+  asignaciones   UsuarioAgente[]
+  usos_tokens           UsoTokens[]
+
+  @@map("agentes_ia")
+}
+
+model UsuarioAgente {
+  id              Int      @id @default(autoincrement())
+  usuario_id      Int
+  agente_id       Int
+  asignado_por_id Int
+  activo          Boolean  @default(true)
+  created_at      DateTime @default(now())
+  agente          AgenteIA @relation(fields: [agente_id], references: [id], onDelete: Cascade)
+  asignado_por    Usuario  @relation("AsignacionCreador", fields: [asignado_por_id], references: [id])
+  usuario         Usuario  @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@unique([usuario_id, agente_id])
+  @@map("usuario_agentes")
+}
+
+model Conversacion {
+  id           Int       @id @default(autoincrement())
+  usuario_id   Int
+  agente_ia_id Int
+  titulo       String?   @db.VarChar(255)
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+  
+  usuario      Usuario   @relation(fields: [usuario_id], references: [id])
+  agente_ia    AgenteIA  @relation(fields: [agente_ia_id], references: [id])
+  mensajes     Mensaje[]
+  usos_tokens  UsoTokens[]
+
+  @@map("conversaciones")
+}
+
+model Mensaje {
+  id              Int          @id @default(autoincrement())
+  contenido       String
+  tipo            String       @db.VarChar(10)
+  conversacion_id Int
+  tokens_usados   Int?
+  created_at      DateTime     @default(now())
+  conversacion    Conversacion @relation(fields: [conversacion_id], references: [id], onDelete: Cascade)
+
+  @@map("mensajes")
+}
+
+// Token usage limits configuration per user
+model LimiteTokens {
+  id                    Int      @id @default(autoincrement())
+  usuario_id            Int
+  limite_diario         Int      @default(10000)    // Daily token limit
+  limite_semanal        Int      @default(50000)    // Weekly token limit  
+  limite_mensual        Int      @default(200000)   // Monthly token limit
+  activo                Boolean  @default(true)
+  created_at            DateTime @default(now())
+  updated_at            DateTime @updatedAt
+  
+  // Relations
+  usuario               Usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  
+  @@unique([usuario_id])
+  @@map("limites_tokens")
+}
+
+// Token usage tracking per user
+model UsoTokens {
+  id                    Int      @id @default(autoincrement())
+  usuario_id            Int
+  agente_id             Int
+  conversacion_id       Int?
+  tokens_entrada        Int      @default(0)        // Input tokens
+  tokens_salida         Int      @default(0)        // Output tokens
+  tokens_total          Int      @default(0)        // Total tokens used
+  modelo_usado          String   @db.VarChar(100)   // Model used for tracking
+  costo_estimado        Float?                      // Estimated cost in USD
+  fecha_uso             DateTime @default(now())
+  
+  // Relations
+  usuario               Usuario      @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  agente                AgenteIA     @relation(fields: [agente_id], references: [id], onDelete: Cascade)
+  conversacion          Conversacion? @relation(fields: [conversacion_id], references: [id], onDelete: SetNull)
+  
+  @@index([usuario_id, fecha_uso])
+  @@index([usuario_id, agente_id])
+  @@map("uso_tokens")
+}
+
+// Solicitudes de reseteo de contraseña (Sistema anterior - mantener para compatibilidad)
+model SolicitudReset {
+  id                    Int      @id @default(autoincrement())
+  usuario_id            Int
+  email                 String   @db.VarChar(255)
+  estado                String   @default("pendiente") @db.VarChar(20) // "pendiente", "aprobada", "rechazada"
+  motivo                String?  @db.Text // Motivo opcional del usuario
+  respuesta_admin       String?  @db.Text // Respuesta del admin
+  admin_id              Int?     // ID del admin que procesó la solicitud
+  fecha_solicitud       DateTime @default(now())
+  fecha_procesada       DateTime?
+  
+  // Relations
+  usuario               Usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  admin                 Usuario? @relation("AdminReset", fields: [admin_id], references: [id], onDelete: SetNull)
+  
+  @@map("solicitudes_reset")
+}
+
+// Tokens de reseteo de contraseña (Sistema nuevo - autoservicio)
+model PasswordResetToken {
+  id                    Int      @id @default(autoincrement())
+  usuario_id            Int
+  email                 String   @db.VarChar(255)
+  token                 String   @unique @db.VarChar(255)
+  expires_at            DateTime
+  usado                 Boolean  @default(false)
+  created_at            DateTime @default(now())
+  used_at               DateTime?
+  
+  // Relations
+  usuario               Usuario @relation("PasswordResetToken", fields: [usuario_id], references: [id], onDelete: Cascade)
+  
+  @@map("password_reset_tokens")
+}
